@@ -1422,3 +1422,26 @@ function resetTimer(sec = 300) {
   saveState();
   syncTimerFromState();
 }
+
+/* ==================== ANTI-INSPECT / BLOCK F12 SHORTCUTS ==================== */
+(function initDevToolsShortcutGuard() {
+  if (typeof document === 'undefined') return;
+  document.addEventListener('contextmenu', e => {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('keydown', e => {
+    const k = String(e.key || '').toUpperCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+    const isF12 = (e.key === 'F12' || e.keyCode === 123);
+    const isInspectShortcut = (ctrlOrMeta && e.shiftKey && ['I', 'J', 'C', 'K'].includes(k))
+      || (ctrlOrMeta && e.altKey && ['I', 'J', 'C'].includes(k))
+      || (ctrlOrMeta && k === 'U');
+    if (isF12 || isInspectShortcut) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+  }, true);
+})();
