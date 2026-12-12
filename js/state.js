@@ -996,6 +996,24 @@ function scheduleCloudPush() {
   }, 350);
 }
 
+async function pushCloudStateNow() {
+  clearTimeout(cloudPushTimer);
+  const endpoint = getFirebaseEndpoint();
+  if (!endpoint) return { ok: true, cloudSynced: false };
+  try {
+    const payload = buildLightweightCloudPayload();
+    cloudLastUpdatedAt = payload._cloudUpdatedAt;
+    const res = await fetch(endpoint, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updatedAt: cloudLastUpdatedAt, json: JSON.stringify(payload) })
+    });
+    return { ok: res.ok, cloudSynced: res.ok, status: res.status };
+  } catch (err) {
+    return { ok: false, cloudSynced: false, error: err?.message || 'Lỗi kết nối Realtime' };
+  }
+}
+
 async function pullCloudState(onApplied, options = {}) {
   const endpoint = getFirebaseEndpoint();
   if (!endpoint) return false;

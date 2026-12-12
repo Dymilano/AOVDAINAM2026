@@ -452,6 +452,36 @@ function toggleGroupsLock() {
   renderView();
 }
 
+async function syncRealtimeNow(auditActionText) {
+  STATE.settings = STATE.settings || {};
+  STATE.settings.groupsLocked = true;
+  STATE.seededGroups = { A: true, B: true, C: true, D: true };
+  if (auditActionText) addAudit('BRACKET', auditActionText);
+  saveState(true);
+  if (typeof renderAll === 'function') renderAll();
+  const hasFirebase = typeof getFirebaseEndpoint === 'function' && !!getFirebaseEndpoint();
+  const cloudRes = typeof pushCloudStateNow === 'function'
+    ? await pushCloudStateNow()
+    : { ok: false, cloudSynced: false };
+  if (typeof backupStateToDrive === 'function' && typeof getDriveScriptUrl === 'function' && getDriveScriptUrl()) {
+    backupStateToDrive(false, true);
+  }
+  if (hasFirebase && cloudRes.cloudSynced) {
+    showToast('Đã lưu, chốt cứng bảng đấu & đồng bộ Realtime thành công!', 'success', 4500);
+  } else if (hasFirebase && !cloudRes.ok) {
+    showToast('Đã lưu & chốt cứng trên máy/tab cục bộ, nhưng Firebase Realtime lỗi: ' + (cloudRes.error || cloudRes.status || 'Kiểm tra kết nối'), 'warn', 5500);
+  } else {
+    showToast('Đã lưu & chốt cứng bảng đấu (đồng bộ Realtime cục bộ + Drive)!', 'success', 4000);
+  }
+  return cloudRes;
+}
+
+async function saveAndLockGroupsRealtime() {
+  if (!requirePinUnlocked()) return false;
+  await syncRealtimeNow('Lưu & chốt cứng Bảng đấu & Vị trí (Realtime).');
+  return true;
+}
+
 function setTeamGroup(teamId, group) {
   if (isGroupsLocked()) { showToast('Bảng đấu & Vị trí đang được chốt cứng. Bấm "Mở khóa" nếu cần thay đổi.', 'warn'); renderView(); return; }
   if (!requirePinUnlocked()) { renderView(); return; }
@@ -707,8 +737,10 @@ function renderTeamsManagerView(root) {
           }).join('')}
           <button type="button" class="subtab-chip ${teamGroupFilter === 'UNASSIGNED' ? 'active' : ''}" onclick="teamGroupFilter=teamGroupFilter==='UNASSIGNED'?'ALL':'UNASSIGNED';renderView();">Chưa vào bảng: <strong>${groupCounts['']}</strong></button>
           <span class="badge ${locked ? 'badge-pass' : 'badge-gold'}" style="font-size:11px;">${locked ? 'Đã chốt cứng Bảng & Vị trí' : 'Đang mở khóa sửa bảng'}</span>
-          <button type="button" class="btn btn-xs ${locked ? '' : 'btn-emerald'}" onclick="toggleGroupsLock()">${locked ? 'Mở khóa sửa bảng' : 'Chốt cứng lại'}</button>
-          ${!locked ? `<button class="btn btn-xs btn-gold" onclick="openEditGroupTeamsModal(GROUP_OPTIONS.includes(teamGroupFilter)?teamGroupFilter:'A')">Chỉnh sửa đội trong bảng</button><button class="btn btn-xs" onclick="clearAllTeamGroups()">Gỡ hết khỏi bảng</button>` : ''}
+          <button type="button" class="btn btn-xs btn-gold" onclick="openEditGroupTeamsModal(GROUP_OPTIONS.includes(teamGroupFilter)?teamGroupFilter:'A')">Sửa bảng đấu</button>
+          <button type="button" class="btn btn-xs btn-emerald" onclick="saveAndLockGroupsRealtime()">Lưu &amp; Chốt bảng đấu (Realtime)</button>
+          <button type="button" class="btn btn-xs" onclick="toggleGroupsLock()">${locked ? 'Mở khóa sửa bảng' : 'Khóa nhanh'}</button>
+          ${!locked ? `<button class="btn btn-xs" onclick="clearAllTeamGroups()">Gỡ hết khỏi bảng</button>` : ''}
         </div>
         <div class="chip-bar">
           <input type="text" id="adminTeamSearchInput" class="input-inline" style="flex:1;min-width:240px;"
@@ -2754,7 +2786,7 @@ function editGroupSaveSingle(g) {
   showToast(`Đã lưu ${placedCount}/${cap} đội vào nhánh đấu Bảng ${g}!`, 'success');
 }
 
-function editGroupSaveAll() {
+async function editGroupSaveAll(lockRealtime = false) {
   if (!requirePinUnlocked()) return;
   const sizes = typeof getActiveGroupSizes === 'function' ? getActiveGroupSizes() : GROUP_CONFIG;
   const buckets = { A: [], B: [], C: [], D: [] };
@@ -2770,7 +2802,10 @@ function editGroupSaveAll() {
     });
   });
 
-  if (!confirm('Lưu chỉnh sửa các đội của cả 4 Bảng A/B/C/D vào sơ đồ nhánh đấu?')) return;
+  const confirmMsg = lockRealtime
+    ? 'Lưu toàn bộ chỉnh sửa 4 Bảng A/B/C/D vào nhánh đấu, CHỐT CỨNG và đồng bộ Realtime?'
+    : 'Lưu chỉnh sửa các đội của cả 4 Bảng A/B/C/D vào sơ đồ nhánh đấu?';
+  if (!confirm(confirmMsg)) return;
   pushUndoSnapshot();
   Object.values(STATE.teams || {}).forEach(t => {
     if (placedMap[t.id]) {
@@ -2789,11 +2824,19 @@ function editGroupSaveAll() {
   if (STATE.ledScene) {
     STATE.ledScene.matchId = STATE.matches['A-UB1-01'] ? 'A-UB1-01' : (Object.keys(STATE.matches)[0] || 'GF');
   }
-  addAudit('BRACKET', 'Lưu chỉnh sửa danh sách đội cả 4 Bảng A/B/C/D.');
-  saveState();
   closeModal('modalGroupDraw');
-  renderAll();
-  showToast('Đã lưu chỉnh sửa toàn bộ 4 Bảng vào nhánh đấu!', 'success');
+  if (lockRealtime) {
+    await syncRealtimeNow('Lưu chỉnh sửa 4 Bảng A/B/C/D & chốt cứng bảng đấu (Realtime).');
+  } else {
+    addAudit('BRACKET', 'Lưu chỉnh sửa danh sách đội cả 4 Bảng A/B/C/D.');
+    saveState();
+    renderAll();
+    showToast('Đã lưu chỉnh sửa toàn bộ 4 Bảng vào nhánh đấu!', 'success');
+  }
+}
+
+function editGroupSaveAndLockRealtime() {
+  return editGroupSaveAll(true);
 }
 
 function renderGroupEditorModal() {
@@ -2924,7 +2967,8 @@ function renderGroupEditorModal() {
   footer.innerHTML = `
     <span style="margin-right:auto;font-size:12px;color:var(--text-muted);">Bạn có thể thêm, đổi, gỡ đội hoặc bấm "Sửa" để đổi tên đội / thành viên ngay.</span>
     <button type="button" class="btn btn-sm" onclick="closeModal('modalGroupDraw')">Đóng</button>
-    <button type="button" class="btn btn-sm btn-gold" onclick="editGroupSaveAll()">Lưu cả 4 Bảng vào nhánh</button>
+    <button type="button" class="btn btn-sm btn-gold" onclick="editGroupSaveAll(false)">Lưu cả 4 Bảng vào nhánh</button>
+    <button type="button" class="btn btn-sm btn-emerald" onclick="editGroupSaveAndLockRealtime()">Lưu &amp; Chốt bảng đấu (Realtime)</button>
   `;
 }
 

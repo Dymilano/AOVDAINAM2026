@@ -1078,12 +1078,14 @@ function renderBracketView(root, editable = true) {
   ` : '';
 
   const fsBtnHtml = `<button class="btn btn-sm" id="btnBracketFullscreen" onclick="toggleBracketFullscreen()">Toàn màn hình</button>`;
+  const groupsLocked = typeof isGroupsLocked === 'function' && isGroupsLocked();
   const actionButtons = editable ? `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
       ${fsBtnHtml}
-      ${typeof isGroupsLocked === 'function' && isGroupsLocked()
-        ? `<span class="badge badge-pass" style="align-self:center;">Đã chốt cứng Bảng &amp; Vị trí</span><button class="btn btn-sm" onclick="toggleGroupsLock()">Mở khóa sửa bảng</button>`
-        : `<button class="btn btn-sm btn-gold" onclick="openEditGroupTeamsModal(STATE.activeGroup || 'A')">Chỉnh sửa đội trong bảng</button>`}
+      <span class="badge ${groupsLocked ? 'badge-pass' : 'badge-gold'}" style="align-self:center;">${groupsLocked ? 'Đã chốt cứng Bảng &amp; Vị trí' : 'Đang mở khóa sửa bảng'}</span>
+      <button class="btn btn-sm btn-gold" onclick="openEditGroupTeamsModal(STATE.activeGroup || 'A')">Sửa bảng đấu</button>
+      <button class="btn btn-sm btn-emerald" onclick="saveAndLockGroupsRealtime()">Lưu &amp; Chốt bảng đấu (Realtime)</button>
+      ${groupsLocked ? `<button class="btn btn-sm" onclick="toggleGroupsLock()">Mở khóa sửa bảng</button>` : ''}
     </div>
   ` : `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${fsBtnHtml}<span class="badge badge-playing">4 Bảng A(${sizes.A}) · B(${sizes.B}) · C(${sizes.C}) · D(${sizes.D}) · Double Elimination</span></div>`;
 
