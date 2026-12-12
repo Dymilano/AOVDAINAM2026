@@ -13,7 +13,7 @@
  * ============================================================================
  */
 
-var ROOT_FOLDER_ID = 'THAY_ID_THU_MUC_GOOGLE_DRIVE_TAI_DAY';
+var ROOT_FOLDER_ID = '1HsCC3cl746ej8QhcEhv38ntOf7UjToUB';
 var SUBFOLDER_PROOFS   = '01_Anh_Tong_Ket_Tran_Dau';
 var SUBFOLDER_EVIDENCE = '02_Anh_Bang_Chung_Xu_Phat';
 var SUBFOLDER_DATA     = '03_Data_Giai_Lien_Quan';

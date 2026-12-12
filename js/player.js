@@ -7,6 +7,8 @@ let PLAYER_TAB = 'bracket'; // 'bracket' | 'teams' | 'seating' | 'standings' | '
 let PLAYER_QUERY = '';
 let PLAYER_TEAM_SEARCH = '';
 let playerLastRaw = '';
+let playerViewGroup = 'A';
+let playerViewBracketTab = 'all';
 
 function playerToggleTheme() {
   const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -31,14 +33,17 @@ function switchPlayerTab(tab) {
 }
 
 function switchPlayerBracketTab(tab) {
+  playerViewBracketTab = tab;
   STATE.activeBracketTab = tab;
   renderPlayerView();
 }
 
 function switchPlayerBracketGroup(g) {
+  playerViewGroup = g;
   STATE.activeGroup = g;
   if (STATE.activeBracketTab === 'grand_final' || STATE.activeBracketTab === 'live') {
     STATE.activeBracketTab = 'all';
+    playerViewBracketTab = 'all';
   }
   renderPlayerView();
 }
@@ -405,6 +410,13 @@ function reloadPlayerPortal(fromRemote = false) {
   if (fromRemote && raw === playerLastRaw) return;
   playerLastRaw = raw;
   loadState();
+  if (fromRemote) {
+    STATE.activeGroup = playerViewGroup || STATE.activeGroup || 'A';
+    STATE.activeBracketTab = playerViewBracketTab || STATE.activeBracketTab || 'all';
+  } else {
+    playerViewGroup = STATE?.activeGroup || 'A';
+    playerViewBracketTab = STATE?.activeBracketTab || 'all';
+  }
   updatePlayerClock();
   const activeEl = document.activeElement;
   if (fromRemote && activeEl && (activeEl.id === 'playerTeamSearchInput' || activeEl.id === 'playerLookupInput' || activeEl.classList?.contains('bt-search-input'))) {

@@ -1,4 +1,4 @@
-/* Auto-generated & locked from data/ingame.html (59 teams: A16, B16, C14, D13) */
+/* Auto-generated & locked from data/ingame.html + 4 Challonge HTMLs (59 teams: A16, B16, C14, D13) */
 const DEFAULT_ROSTER_DATA = [
     {
         "seed":  1,
@@ -89,7 +89,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  2,
         "group":  "B",
-        "groupPos":  11,
+        "groupPos":  16,
         "name":  "Công nghệ bán dẫn 2",
         "tag":  "CNBD 2",
         "faculty":  "Công nghệ bán dẫn",
@@ -175,7 +175,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  3,
         "group":  "C",
-        "groupPos":  7,
+        "groupPos":  9,
         "name":  "Công nghệ bán dẫn 3",
         "tag":  "CNBD 3",
         "faculty":  "Công nghệ bán dẫn",
@@ -347,7 +347,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  5,
         "group":  "D",
-        "groupPos":  2,
+        "groupPos":  8,
         "name":  "Công nghệ thông tin 2",
         "tag":  "CNTT 2",
         "faculty":  "Công nghệ thông tin",
@@ -433,7 +433,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  6,
         "group":  "B",
-        "groupPos":  2,
+        "groupPos":  9,
         "name":  "Công nghệ thông tin 3",
         "tag":  "CNTT 3",
         "faculty":  "Công nghệ thông tin",
@@ -765,7 +765,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  10,
         "group":  "D",
-        "groupPos":  7,
+        "groupPos":  9,
         "name":  "Công nghệ và kỹ thuật điện 3",
         "tag":  "EET 3",
         "faculty":  "Công nghệ và kỹ thuật điện",
@@ -925,7 +925,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  12,
         "group":  "B",
-        "groupPos":  8,
+        "groupPos":  3,
         "name":  "Công nghệ và kỹ thuật điện 6",
         "tag":  "EET 6",
         "faculty":  "Công nghệ và kỹ thuật điện",
@@ -1011,7 +1011,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  13,
         "group":  "C",
-        "groupPos":  8,
+        "groupPos":  2,
         "name":  "Du lịch",
         "tag":  "DL",
         "faculty":  "Du lịch",
@@ -1183,7 +1183,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  15,
         "group":  "D",
-        "groupPos":  13,
+        "groupPos":  5,
         "name":  "Điều dưỡng 2",
         "tag":  "ĐD 2",
         "faculty":  "Điều dưỡng",
@@ -1429,7 +1429,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  18,
         "group":  "D",
-        "groupPos":  6,
+        "groupPos":  12,
         "name":  "Kế toán 1",
         "tag":  "KT 1",
         "faculty":  "Kế toán",
@@ -1749,7 +1749,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  22,
         "group":  "B",
-        "groupPos":  12,
+        "groupPos":  8,
         "name":  "Mỹ thuật và thiết kế",
         "tag":  "MTTK",
         "faculty":  "Mỹ thuật và thiết kế",
@@ -1835,7 +1835,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  23,
         "group":  "C",
-        "groupPos":  12,
+        "groupPos":  7,
         "name":  "Ngôn ngữ và văn hoá Hàn Quốc 2",
         "tag":  "HQ 2",
         "faculty":  "Ngôn ngữ và văn hoá Hàn Quốc",
@@ -1921,7 +1921,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  24,
         "group":  "C",
-        "groupPos":  5,
+        "groupPos":  6,
         "name":  "Ngôn ngữ và Văn hoá Trung Quốc 2",
         "tag":  "NNT 2",
         "faculty":  "Ngôn ngữ và Văn hoá Trung Quốc",
@@ -1995,7 +1995,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  25,
         "group":  "D",
-        "groupPos":  8,
+        "groupPos":  2,
         "name":  "Ngôn ngữ và Văn hoá Trung Quốc 3",
         "tag":  "NNT 3",
         "faculty":  "Ngôn ngữ và Văn hoá Trung Quốc",
@@ -2069,7 +2069,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  26,
         "group":  "C",
-        "groupPos":  3,
+        "groupPos":  12,
         "name":  "Quản trị kinh doanh và Marketing 1",
         "tag":  "QTKD 1",
         "faculty":  "Quản trị kinh doanh và Marketing",
@@ -2143,7 +2143,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  27,
         "group":  "B",
-        "groupPos":  4,
+        "groupPos":  5,
         "name":  "Quản trị kinh doanh và Marketing 3",
         "tag":  "QTKD 3",
         "faculty":  "Quản trị kinh doanh và Marketing",
@@ -2229,7 +2229,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  28,
         "group":  "C",
-        "groupPos":  13,
+        "groupPos":  5,
         "name":  "Quản trị kinh doanh và Marketing 4",
         "tag":  "QTKD 4",
         "faculty":  "Quản trị kinh doanh và Marketing",
@@ -2303,7 +2303,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  29,
         "group":  "D",
-        "groupPos":  5,
+        "groupPos":  6,
         "name":  "Quản trị kinh doanh và Marketing 5",
         "tag":  "QTKD 5",
         "faculty":  "Quản trị kinh doanh và Marketing",
@@ -2475,7 +2475,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  31,
         "group":  "B",
-        "groupPos":  9,
+        "groupPos":  4,
         "name":  "Tài chính ngân hàng 2",
         "tag":  "TCNH 2",
         "faculty":  "Tài chính ngân hàng",
@@ -2561,7 +2561,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  32,
         "group":  "C",
-        "groupPos":  14,
+        "groupPos":  13,
         "name":  "Tài chính ngân hàng 3",
         "tag":  "TCNH 3",
         "faculty":  "Tài chính ngân hàng",
@@ -2647,7 +2647,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  33,
         "group":  "B",
-        "groupPos":  3,
+        "groupPos":  13,
         "name":  "Tài chính ngân hàng 4",
         "tag":  "TCNH 4",
         "faculty":  "Tài chính ngân hàng",
@@ -2733,7 +2733,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  34,
         "group":  "D",
-        "groupPos":  12,
+        "groupPos":  7,
         "name":  "Tài chính ngân hàng 5",
         "tag":  "TCNH 5",
         "faculty":  "Tài chính ngân hàng",
@@ -2905,7 +2905,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  36,
         "group":  "D",
-        "groupPos":  11,
+        "groupPos":  13,
         "name":  "Tâm lý và KHGD 2",
         "tag":  "TLH 2",
         "faculty":  "Tâm lý và KHGD",
@@ -2991,7 +2991,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  37,
         "group":  "B",
-        "groupPos":  16,
+        "groupPos":  2,
         "name":  "Tâm lý và KHGD 3",
         "tag":  "TLH 3",
         "faculty":  "Tâm lý và KHGD",
@@ -3163,7 +3163,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  39,
         "group":  "B",
-        "groupPos":  7,
+        "groupPos":  11,
         "name":  "Tâm lý và KHGD 5",
         "tag":  "TLH 5",
         "faculty":  "Tâm lý và KHGD",
@@ -3323,7 +3323,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  41,
         "group":  "B",
-        "groupPos":  13,
+        "groupPos":  6,
         "name":  "Truyền thông 2",
         "tag":  "TT 2",
         "faculty":  "Truyền thông",
@@ -3483,7 +3483,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  43,
         "group":  "D",
-        "groupPos":  3,
+        "groupPos":  11,
         "name":  "Truyền thông 4",
         "tag":  "TT 4",
         "faculty":  "Truyền thông",
@@ -3557,7 +3557,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  44,
         "group":  "C",
-        "groupPos":  9,
+        "groupPos":  3,
         "name":  "Truyền thông 5",
         "tag":  "TT 5",
         "faculty":  "Truyền thông",
@@ -3643,7 +3643,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  45,
         "group":  "C",
-        "groupPos":  2,
+        "groupPos":  8,
         "name":  "Truyền thông 6",
         "tag":  "TT 6",
         "faculty":  "Truyền thông",
@@ -3729,7 +3729,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  46,
         "group":  "C",
-        "groupPos":  6,
+        "groupPos":  14,
         "name":  "Truyền thông 7",
         "tag":  "TT 7",
         "faculty":  "Truyền thông",
@@ -3975,7 +3975,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  49,
         "group":  "B",
-        "groupPos":  5,
+        "groupPos":  7,
         "name":  "Y 3",
         "tag":  "YK 3",
         "faculty":  "Y",
@@ -4147,7 +4147,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  51,
         "group":  "B",
-        "groupPos":  10,
+        "groupPos":  12,
         "name":  "Y 5",
         "tag":  "YK 5",
         "faculty":  "Y",
@@ -4405,7 +4405,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  54,
         "group":  "D",
-        "groupPos":  9,
+        "groupPos":  3,
         "name":  "Y 8",
         "tag":  "YK 8",
         "faculty":  "Y",
@@ -4491,7 +4491,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  55,
         "group":  "B",
-        "groupPos":  6,
+        "groupPos":  15,
         "name":  "Y 9",
         "tag":  "YK 9",
         "faculty":  "Y",
@@ -4737,7 +4737,7 @@ const DEFAULT_ROSTER_DATA = [
     {
         "seed":  58,
         "group":  "B",
-        "groupPos":  15,
+        "groupPos":  10,
         "name":  "Cán bộ giảng viên 2",
         "tag":  "CBGV 2",
         "faculty":  "Cán bộ giảng viên",

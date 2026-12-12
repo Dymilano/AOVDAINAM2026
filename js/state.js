@@ -7,11 +7,11 @@ const STORAGE_KEY = 'DAINAM_GAMES_2026_AOV_STATE_V1';
 const SYNC_CHANNEL_NAME = 'dainam_games_2026_aov_sync';
 
 // ĐỒNG BỘ FIREBASE REALTIME DATABASE (dán URL RTDB của giải Liên Quân vào đây để bật đồng bộ đa thiết bị)
-const FIREBASE_DB_URL = '';
+const FIREBASE_DB_URL = 'https://aovdnu-default-rtdb.asia-southeast1.firebasedatabase.app/';
 
 // LƯU TRỮ ẢNH MINH CHỨNG & DATA VĨNH VIỄN TRÊN GOOGLE DRIVE (dán URL Web App Apps Script vào đây hoặc trong Cài đặt)
-const DRIVE_FOLDER_URL = '';
-const DEFAULT_DRIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxr0t4KHYqg7oNlSY5BFkg03rjXBvoBxUo5EgXaCQ2MSLH3nEBkYuBUs6U6vkZv6EbQ/exec';
+const DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1HsCC3cl746ej8QhcEhv38ntOf7UjToUB';
+const DEFAULT_DRIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ2ob3_5Q0eC6QvFN1RG_O_LAaw_uoDUlVgn7mAgVuj_ygZYDmi61MMwbAioBpSMrf/exec';
 
 const EVENT_INFO = {
   title: 'GIẢI ESPORTS LIÊN QUÂN MOBILE — DAINAM GAMES 2026',
@@ -47,55 +47,56 @@ const DEFAULT_GROUP_A_SLOTS = [
 
 const DEFAULT_GROUP_B_SLOTS = [
   'T20', // #1  Log
-  'T06', // #2  CNTT 3
-  'T33', // #3  TCNH 4
-  'T27', // #4  QTKD 3
-  'T49', // #5  YK 3
-  'T55', // #6  YK 9
-  'T39', // #7  TLH 5
-  'T12', // #8  EET 6
-  'T31', // #9  TCNH 2
-  'T51', // #10 YK 5
-  'T02', // #11 CNBD 2
-  'T22', // #12 MTTK
-  'T41', // #13 TT 2
+  'T37', // #2  TLH 3
+  'T12', // #3  EET 6
+  'T31', // #4  TCNH 2
+  'T27', // #5  QTKD 3
+  'T41', // #6  TT 2
+  'T49', // #7  YK 3
+  'T22', // #8  MTTK
+  'T06', // #9  CNTT 3
+  'T58', // #10 CBGV 2
+  'T39', // #11 TLH 5
+  'T51', // #12 YK 5
+  'T33', // #13 TCNH 4
   'T50', // #14 YK 4
-  'T58', // #15 CBGV 2
-  'T37'  // #16 TLH 3
+  'T55', // #15 YK 9
+  'T02'  // #16 CNBD 2
 ];
 
-// Bảng C (14/14 đội)
+// Bảng C (14/14 đội) — Cập nhật chuẩn theo Challonge BANGCDNUCUP
 const DEFAULT_GROUP_C_SLOTS = [
   'T21', // #1  Luật (BYE)
-  'T45', // #2  TT 6 (BYE)
-  'T26', // #3  QTKD 1
+  'T13', // #2  DL (BYE)
+  'T44', // #3  TT 5
   'T04', // #4  CNTT 1
-  'T24', // #5  NNT 2 (NNTQ 2)
-  'T46', // #6  TT 7
-  'T03', // #7  CNBD 3
-  'T13', // #8  DL
-  'T44', // #9  TT 5
+  'T28', // #5  QTKD 4
+  'T24', // #6  NNT 2 (NNTQ 2)
+  'T23', // #7  HQ 2
+  'T45', // #8  TT 6
+  'T03', // #9  CNBD 3
   'T19', // #10 KT 2
   'T47', // #11 YK 1
-  'T23', // #12 HQ 2
-  'T28', // #13 QTKD 4
-  'T32'  // #14 TCNH 3
+  'T26', // #12 QTKD 1
+  'T32', // #13 TCNH 3
+  'T46'  // #14 TT 7
 ];
 
+// Bảng D (13/13 đội) — Cập nhật chuẩn theo Challonge dainamgamesbangD
 const DEFAULT_GROUP_D_SLOTS = [
   'T08', // #1  EET 1 (BYE)
-  'T05', // #2  CNTT 2 (BYE)
-  'T43', // #3  TT 4 (BYE)
+  'T25', // #2  NNT 3 (NNTQ 3 - BYE)
+  'T54', // #3  YK 8 (BYE)
   'T53', // #4  YK 7
-  'T29', // #5  QTKD 5
-  'T18', // #6  KT 1
-  'T10', // #7  EET 3
-  'T25', // #8  NNT 3 (NNTQ 3)
-  'T54', // #9  YK 8
+  'T15', // #5  ĐD 2
+  'T29', // #6  QTKD 5
+  'T34', // #7  TCNH 5
+  'T05', // #8  CNTT 2
+  'T10', // #9  EET 3
   'T14', // #10 ĐD 1
-  'T36', // #11 TLH 2
-  'T34', // #12 TCNH 5
-  'T15'  // #13 ĐD 2
+  'T43', // #11 TT 4
+  'T18', // #12 KT 1
+  'T36'  // #13 TLH 2
 ];
 
 const DEFAULT_GROUP_SLOTS = {
@@ -108,7 +109,7 @@ const DEFAULT_GROUP_SLOTS = {
 let syncChannel = null;
 try {
   if (typeof BroadcastChannel !== 'undefined') syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
-} catch (e) {}
+} catch (e) { }
 
 // Danh sách 118 tướng Liên Quân Mobile phục vụ kiểm tra Cấm/Chọn Quốc tế (Global Ban/Pick)
 const AOV_HEROES = [
@@ -126,9 +127,9 @@ const AOV_HEROES = [
 
 const DEFAULT_PRIZES = [
   { id: 'PR1', rankLabel: 'Giải Nhất (Vô Địch)', qty: 1, reward: 'Đang cập nhật + Cúp / Mockup', note: 'Đội Vô địch DAINAM GAMES 2026' },
-  { id: 'PR2', rankLabel: 'Giải Nhì (Á Quân)',   qty: 1, reward: 'Đang cập nhật + Mockup', note: 'Á quân Chung kết tổng' },
-  { id: 'PR3', rankLabel: 'Giải Ba (Quý Quân)',  qty: 1, reward: 'Đang cập nhật + Mockup', note: 'Hạng 3 (Thắng trận Tranh Hạng Ba)' },
-  { id: 'PR4', rankLabel: 'FMVP Chung Kết',      qty: 1, reward: 'Đang cập nhật', note: 'Tuyển thủ xuất sắc nhất Chung kết' }
+  { id: 'PR2', rankLabel: 'Giải Nhì (Á Quân)', qty: 1, reward: 'Đang cập nhật + Mockup', note: 'Á quân Chung kết tổng' },
+  { id: 'PR3', rankLabel: 'Giải Ba (Quý Quân)', qty: 1, reward: 'Đang cập nhật + Mockup', note: 'Hạng 3 (Thắng trận Tranh Hạng Ba)' },
+  { id: 'PR4', rankLabel: 'FMVP Chung Kết', qty: 1, reward: 'Đang cập nhật', note: 'Tuyển thủ xuất sắc nhất Chung kết' }
 ];
 
 const DEFAULT_SCHEDULE = [
@@ -295,10 +296,10 @@ function formatVnd(amount) {
 function getMemberCheckinMeta(status) {
   switch (status) {
     case 'checked_in': return { label: 'Đã check-in', badgeCls: 'badge-pass' };
-    case 'late':       return { label: 'Đến muộn', badgeCls: 'badge-live' };
-    case 'absent':     return { label: 'Vắng', badgeCls: 'badge-elim' };
+    case 'late': return { label: 'Đến muộn', badgeCls: 'badge-live' };
+    case 'absent': return { label: 'Vắng', badgeCls: 'badge-elim' };
     case 'pending':
-    default:           return { label: 'Chưa check-in', badgeCls: 'badge-neutral' };
+    default: return { label: 'Chưa check-in', badgeCls: 'badge-neutral' };
   }
 }
 
@@ -484,23 +485,23 @@ function createDefaultTeams(count = DEFAULT_TEAM_COUNT) {
     const members = src
       ? buildTeamMembersFromRoster(src.members, id, src.faculty || '')
       : (() => {
-          const arr = [];
-          for (let idx = 0; idx < 5; idx++) {
-            arr.push({
-              slot: idx + 1,
-              isSub: false,
-              name: idx === 0 && !roster.length ? `Thành viên ${idx + 1} (${id})` : '',
-              ign: '',
-              uid: '',
-              studentId: '',
-              lop: '',
-              khoa: '',
-              className: '',
-              status: 'pending'
-            });
-          }
-          return arr;
-        })();
+        const arr = [];
+        for (let idx = 0; idx < 5; idx++) {
+          arr.push({
+            slot: idx + 1,
+            isSub: false,
+            name: idx === 0 && !roster.length ? `Thành viên ${idx + 1} (${id})` : '',
+            ign: '',
+            uid: '',
+            studentId: '',
+            lop: '',
+            khoa: '',
+            className: '',
+            status: 'pending'
+          });
+        }
+        return arr;
+      })();
 
     let defGroup = '';
     let defPos = 0;
@@ -575,15 +576,15 @@ function createDefaultSeatingMaps() {
       cells: {
         'A-11': { ...res }, 'B-11': { ...res }, 'C-11': { ...res }, 'D-11': { ...res },
         'A-10': s('T09'), 'B-10': s('T48'), 'C-10': s('T21'), 'D-10': s('T24'),
-        'A-9':  s('T38'), 'D-9':  s('T45'),
-        'A-8':  s('T01'), 'B-8':  s('T26'), 'C-8':  s('T30'), 'D-8':  s('T32'),
-        'A-7':  s('T07'), 'D-7':  s('T44'),
-        'A-6':  s('T13'), 'B-6':  s('T42'), 'C-6':  s('T52'), 'D-6':  s('T23'),
-        'A-5':  s('T35'), 'D-5':  s('T03'),
-        'A-4':  s('T40'), 'B-4':  s('T17'), 'C-4':  s('T56'), 'D-4':  s('T46'),
-        'A-3':  s('T16'), 'D-3':  s('T04'),
-        'A-2':  s('T11'), 'B-2':  s('T28'), 'C-2':  s('T59'), 'D-2':  s('T19'),
-        'A-1':  s('T57'), 'D-1':  s('T47')
+        'A-9': s('T38'), 'D-9': s('T45'),
+        'A-8': s('T01'), 'B-8': s('T26'), 'C-8': s('T30'), 'D-8': s('T32'),
+        'A-7': s('T07'), 'D-7': s('T44'),
+        'A-6': s('T13'), 'B-6': s('T42'), 'C-6': s('T52'), 'D-6': s('T23'),
+        'A-5': s('T35'), 'D-5': s('T03'),
+        'A-4': s('T40'), 'B-4': s('T17'), 'C-4': s('T56'), 'D-4': s('T46'),
+        'A-3': s('T16'), 'D-3': s('T04'),
+        'A-2': s('T11'), 'B-2': s('T28'), 'C-2': s('T59'), 'D-2': s('T19'),
+        'A-1': s('T57'), 'D-1': s('T47')
       }
     },
     HT2: {
@@ -595,15 +596,15 @@ function createDefaultSeatingMaps() {
       cells: {
         'A-11': { ...res }, 'B-11': { ...res }, 'C-11': { ...res }, 'D-11': { ...res },
         'A-10': s('T20'), 'B-10': s('T15'), 'C-10': s('T43'), 'D-10': s('T06'),
-        'A-9':  s('T31'), 'D-9':  s('T51'),
-        'A-8':  s('T27'), 'B-8':  s('T34'), 'D-8':  s('T37'),
-        'A-7':  s('T12'), 'D-7':  s('T50'),
-        'A-6':  s('T10'), 'B-6':  s('T54'), 'C-6':  s('T25'), 'D-6':  s('T05'),
-        'A-5':  s('T53'), 'D-5':  s('T36'),
-        'A-4':  s('', 'YK 5', 'B', 'Trùng ô D9 (thiếu TLH 5 / TT 2)'), 'B-4': s('T08'), 'C-4': s('T14'), 'D-4': s('T49'),
-        'A-3':  s('T33'), 'D-3':  s('T55'),
-        'A-2':  s('T02'), 'B-2':  s('T29'), 'C-2':  s('T18'), 'D-2': s('', 'QTKD 3', 'B', 'Trùng ô A8 (thiếu TLH 5 / TT 2)'),
-        'A-1':  s('T58'), 'D-1':  s('T22')
+        'A-9': s('T31'), 'D-9': s('T51'),
+        'A-8': s('T27'), 'B-8': s('T34'), 'D-8': s('T37'),
+        'A-7': s('T12'), 'D-7': s('T50'),
+        'A-6': s('T10'), 'B-6': s('T54'), 'C-6': s('T25'), 'D-6': s('T05'),
+        'A-5': s('T53'), 'D-5': s('T36'),
+        'A-4': s('', 'YK 5', 'B', 'Trùng ô D9 (thiếu TLH 5 / TT 2)'), 'B-4': s('T08'), 'C-4': s('T14'), 'D-4': s('T49'),
+        'A-3': s('T33'), 'D-3': s('T55'),
+        'A-2': s('T02'), 'B-2': s('T29'), 'C-2': s('T18'), 'D-2': s('', 'QTKD 3', 'B', 'Trùng ô A8 (thiếu TLH 5 / TT 2)'),
+        'A-1': s('T58'), 'D-1': s('T22')
       }
     }
   };
@@ -663,7 +664,7 @@ function createInitialState(teamCount = DEFAULT_TEAM_COUNT) {
   }
   const firstMatchId = matches['A-UB1-01'] ? 'A-UB1-01' : (matches['UB1-01'] ? 'UB1-01' : Object.keys(matches)[0] || 'GF');
   return {
-    version: 12,
+    version: 13,
     eventInfo: deepClone(EVENT_INFO),
     announcement: {
       active: false,
@@ -736,7 +737,7 @@ function migrateState(parsed) {
     parsed.activeGroup = 'A';
     parsed.activeBracketTab = 'all';
     if (parsed.ledScene) parsed.ledScene.matchId = parsed.matches['A-UB1-01'] ? 'A-UB1-01' : (Object.keys(parsed.matches)[0] || 'GF');
-    parsed.version = 12;
+    parsed.version = 13;
   } else if (prevVer < 12 && parsed.teams) {
     // Chốt cứng lại data đội, bảng đấu, vị trí và cập nhật sơ đồ chỗ ngồi HT1 & HT2 từ 2 file HTML
     const realDefaults = createDefaultTeams(DEFAULT_TEAM_COUNT);
@@ -787,7 +788,38 @@ function migrateState(parsed) {
     }
     parsed.seatingMaps = createDefaultSeatingMaps();
     parsed.seededGroups = { A: true, B: true, C: true, D: true };
-    parsed.version = 12;
+    parsed.version = 13;
+  } else if (prevVer < 13 && parsed.teams) {
+    // Cập nhật vị trí hạt giống & cặp đấu 4 Bảng A/B/C/D theo bản Challonge chính thức (giữ nguyên chỉnh sửa đội hình & BO)
+    GROUP_KEYS.forEach((g, gi) => {
+      const defSlots = DEFAULT_GROUP_SLOTS[g];
+      if (!defSlots) return;
+      defSlots.forEach((tid, idx) => {
+        if (tid && parsed.teams[tid]) {
+          parsed.teams[tid].group = g;
+          parsed.teams[tid].groupPos = idx + 1;
+        }
+      });
+      if (typeof generateSingleGroupDoubleElim === 'function') {
+        const gStarted = Object.values(parsed.matches || {}).some(m => m.group === g && (m.status !== 'scheduled' || m.winnerId || m.scoreA > 0 || m.scoreB > 0));
+        if (!gStarted) {
+          const sub = generateSingleGroupDoubleElim(g, defSlots, gi, GROUP_CONFIG[g]);
+          Object.keys(sub).forEach(mid => {
+            const prevBo = Number(parsed.matches?.[mid]?.bo || 0);
+            if (prevBo && prevBo !== sub[mid].bo && typeof createEmptyGame === 'function') {
+              sub[mid].bo = prevBo;
+              const ng = [];
+              for (let k = 0; k < prevBo; k++) ng.push(createEmptyGame(k % 2 === 0 ? sub[mid].teamAId : sub[mid].teamBId, k % 2 === 0 ? sub[mid].teamBId : sub[mid].teamAId));
+              sub[mid].games = ng;
+            }
+          });
+          Object.assign(parsed.matches, sub);
+        }
+      }
+    });
+    parsed.seededGroups = { A: true, B: true, C: true, D: true };
+    parsed.settings.groupsLocked = true;
+    parsed.version = 13;
   }
 
   const needsMatchRebuild = !parsed.matches
@@ -930,11 +962,15 @@ function migrateState(parsed) {
   if (!Array.isArray(parsed.violations)) parsed.violations = [];
   if (!Array.isArray(parsed.disputes)) parsed.disputes = [];
   if (!Array.isArray(parsed.auditLog)) parsed.auditLog = [];
-  if (!parsed.settings.driveScriptUrl && DEFAULT_DRIVE_SCRIPT_URL) {
+  const LEGACY_DRIVE_URL = 'https://script.google.com/macros/s/AKfycbxr0t4KHYqg7oNlSY5BFkg03rjXBvoBxUo5EgXaCQ2MSLH3nEBkYuBUs6U6vkZv6EbQ/exec';
+  if ((!parsed.settings.driveScriptUrl || parsed.settings.driveScriptUrl === LEGACY_DRIVE_URL) && DEFAULT_DRIVE_SCRIPT_URL) {
     parsed.settings.driveScriptUrl = DEFAULT_DRIVE_SCRIPT_URL;
   }
   if (!parsed.settings.firebaseUrl && FIREBASE_DB_URL) {
     parsed.settings.firebaseUrl = FIREBASE_DB_URL;
+  }
+  if (!parsed.settings.lastDriveFolderUrl && DRIVE_FOLDER_URL) {
+    parsed.settings.lastDriveFolderUrl = DRIVE_FOLDER_URL;
   }
   return parsed;
 }
@@ -945,7 +981,7 @@ let cloudLastUpdatedAt = 0;
 let driveBackupTimer = null;
 
 function broadcastSync() {
-  try { syncChannel?.postMessage({ type: 'STATE_UPDATED', ts: Date.now() }); } catch (e) {}
+  try { syncChannel?.postMessage({ type: 'STATE_UPDATED', ts: Date.now() }); } catch (e) { }
 }
 
 function getFirebaseEndpoint() {
@@ -995,8 +1031,8 @@ function scheduleCloudPush() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ updatedAt: cloudLastUpdatedAt, json: JSON.stringify(payload) })
-      }).catch(() => {});
-    } catch (e) {}
+      }).catch(() => { });
+    } catch (e) { }
   }, 350);
 }
 
@@ -1061,11 +1097,20 @@ function applyRemoteCloudState(remote, remoteTs, onApplied) {
   const effTs = Number(remoteTs || remote._cloudUpdatedAt || 0) || 1;
   if (effTs <= cloudLastUpdatedAt) return false;
   cloudLastUpdatedAt = effTs;
+  const hadLocal = !!(STATE && STATE.teams);
   const localPin = STATE?.settings?.pinCode;
+  const localView = STATE?.activeView;
+  const localGroup = STATE?.activeGroup;
+  const localBracketTab = STATE?.activeBracketTab;
   STATE = migrateState(remote);
   STATE._cloudUpdatedAt = effTs;
   if (localPin) STATE.settings.pinCode = localPin;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+  if (hadLocal) {
+    if (localView) STATE.activeView = localView;
+    if (localGroup) STATE.activeGroup = localGroup;
+    if (localBracketTab) STATE.activeBracketTab = localBracketTab;
+  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) { }
   if (typeof onApplied === 'function') onApplied();
   return true;
 }
@@ -1130,7 +1175,7 @@ async function uploadImageToDrive({ category, fileName, replacePrefix, dataUrl }
 
 function deleteDriveFile(fileId) {
   if (!fileId || !getDriveScriptUrl()) return;
-  driveBridgeRequest({ action: 'delete_file', fileId }).catch(() => {});
+  driveBridgeRequest({ action: 'delete_file', fileId }).catch(() => { });
 }
 
 function scheduleDriveBackup() {
@@ -1341,7 +1386,7 @@ function saveState(skipCloud = false) {
       const slim = buildLightweightCloudPayload();
       if (STATE?.settings?.pinCode) slim.settings.pinCode = STATE.settings.pinCode;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-    } catch (e2) {}
+    } catch (e2) { }
   }
   broadcastSync();
   if (!skipCloud) {
@@ -1363,7 +1408,7 @@ function loadState() {
         return;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   STATE = createInitialState();
   cloudLastUpdatedAt = 0;
   applyThemeUI();
@@ -1458,7 +1503,7 @@ function getPageUrl(pageBase, queryStr = '') {
       const clean = location.pathname.replace(/\/index\.html$/i, '/') + location.search + location.hash;
       history.replaceState(null, '', clean);
     }
-  } catch (e) {}
+  } catch (e) { }
 })();
 
 /* ==================== SYNCED COUNTDOWN TIMER ==================== */
