@@ -20,7 +20,20 @@ var SUBFOLDER_DATA     = '03_Data_Giai_Lien_Quan';
 var LIVE_STATE_FILE    = 'DAINAM_GAMES_2026_AOV_LIVE_STATE.json';
 var LIVE_SHEET_NAME    = 'DAINAM_GAMES_2026_AOV_TONG_HOP';
 
+function testSetupDriveAndSheets() {
+  var root = getRootStorageFolder();
+  getOrCreateSubfolder(root, SUBFOLDER_PROOFS);
+  getOrCreateSubfolder(root, SUBFOLDER_EVIDENCE);
+  var dataFolder = getOrCreateSubfolder(root, SUBFOLDER_DATA);
+  var ss = getOrCreateSpreadsheetInFolder(dataFolder, LIVE_SHEET_NAME);
+  Logger.log('Thư mục gốc Drive: ' + root.getName() + ' -> ' + root.getUrl());
+  Logger.log('Google Trang tính: ' + ss.getUrl());
+  return { ok: true, folderUrl: root.getUrl(), sheetUrl: ss.getUrl() };
+}
+
 function getOrCreateSpreadsheetInFolder(dataFolder, sheetTitle) {
+  if (!dataFolder) dataFolder = getOrCreateSubfolder(getRootStorageFolder(), SUBFOLDER_DATA);
+  if (!sheetTitle) sheetTitle = LIVE_SHEET_NAME;
   var it = dataFolder.getFilesByName(sheetTitle);
   while (it.hasNext()) {
     var f = it.next();
