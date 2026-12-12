@@ -1064,8 +1064,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if (cur !== refLastRaw) reloadRefPortal(true);
   }, 1000);
 
-  if (typeof pullCloudState === 'function' && getFirebaseEndpoint()) {
+  const hasSync = typeof hasCloudSyncConfigured === 'function' ? hasCloudSyncConfigured() : !!getFirebaseEndpoint();
+  if (typeof pullCloudState === 'function' && hasSync) {
     pullCloudState(() => reloadRefPortal(true));
-    setInterval(() => pullCloudState(() => reloadRefPortal(true)), 3000);
+    setInterval(() => pullCloudState(() => reloadRefPortal(true)), getFirebaseEndpoint() ? 3000 : 7000);
   }
 });

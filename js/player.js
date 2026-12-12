@@ -428,8 +428,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const cur = localStorage.getItem(STORAGE_KEY) || '';
     if (cur !== playerLastRaw) reloadPlayerPortal(true);
   }, 600);
-  if (typeof pullCloudState === 'function' && getFirebaseEndpoint()) {
-    pullCloudState(() => { playerLastRaw = localStorage.getItem(STORAGE_KEY) || ''; updatePlayerClock(); renderPlayerView(); });
-    setInterval(() => pullCloudState(() => { playerLastRaw = localStorage.getItem(STORAGE_KEY) || ''; updatePlayerClock(); renderPlayerView(); }), 3000);
+  const hasSync = typeof hasCloudSyncConfigured === 'function' ? hasCloudSyncConfigured() : !!getFirebaseEndpoint();
+  if (typeof pullCloudState === 'function' && hasSync) {
+    pullCloudState(() => reloadPlayerPortal(true));
+    setInterval(() => pullCloudState(() => reloadPlayerPortal(true)), getFirebaseEndpoint() ? 3000 : 7000);
   }
 });

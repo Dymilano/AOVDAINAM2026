@@ -45,8 +45,11 @@ function bootstrapAdminApp() {
   renderAll();
   if (!adminAppBootstrapped) {
     adminAppBootstrapped = true;
-    if (typeof pullCloudState === 'function' && getFirebaseEndpoint()) {
-      pullCloudState(() => { applyThemeUI(); syncTimerFromState(); renderAll(); }, { seedIfEmpty: true });
+    const hasSync = typeof hasCloudSyncConfigured === 'function' ? hasCloudSyncConfigured() : !!getFirebaseEndpoint();
+    if (typeof pullCloudState === 'function' && hasSync) {
+      const onPull = () => { applyThemeUI(); syncTimerFromState(); renderAll(); };
+      pullCloudState(onPull, { seedIfEmpty: true });
+      setInterval(() => pullCloudState(onPull), getFirebaseEndpoint() ? 3500 : 10000);
     }
   }
 }
@@ -456,22 +459,22 @@ async function syncRealtimeNow(auditActionText) {
   STATE.settings = STATE.settings || {};
   STATE.settings.groupsLocked = true;
   STATE.seededGroups = { A: true, B: true, C: true, D: true };
+  STATE._cloudUpdatedAt = Date.now();
+  if (typeof cloudLastUpdatedAt !== 'undefined') cloudLastUpdatedAt = Math.max(cloudLastUpdatedAt, STATE._cloudUpdatedAt);
   if (auditActionText) addAudit('BRACKET', auditActionText);
   saveState(true);
   if (typeof renderAll === 'function') renderAll();
-  const hasFirebase = typeof getFirebaseEndpoint === 'function' && !!getFirebaseEndpoint();
   const cloudRes = typeof pushCloudStateNow === 'function'
     ? await pushCloudStateNow()
-    : { ok: false, cloudSynced: false };
-  if (typeof backupStateToDrive === 'function' && typeof getDriveScriptUrl === 'function' && getDriveScriptUrl()) {
-    backupStateToDrive(false, true);
-  }
-  if (hasFirebase && cloudRes.cloudSynced) {
-    showToast('Đã lưu, chốt cứng bảng đấu & đồng bộ Realtime thành công!', 'success', 4500);
-  } else if (hasFirebase && !cloudRes.ok) {
-    showToast('Đã lưu & chốt cứng trên máy/tab cục bộ, nhưng Firebase Realtime lỗi: ' + (cloudRes.error || cloudRes.status || 'Kiểm tra kết nối'), 'warn', 5500);
+    : { ok: false, cloudSynced: false, error: 'Chưa nạp module đồng bộ Cloud.' };
+  const targets = [];
+  if (cloudRes.firebaseSynced) targets.push('Firebase Realtime');
+  if (cloudRes.driveSynced) targets.push('Google Drive Cloud');
+  if (targets.length) {
+    const warnExtra = cloudRes.error ? ` (Lưu ý: ${cloudRes.error})` : '';
+    showToast(`Đã lưu, chốt cứng bảng đấu & đồng bộ thành công lên ${targets.join(' + ')}!${warnExtra}`, 'success', 5500);
   } else {
-    showToast('Đã lưu & chốt cứng bảng đấu (đồng bộ Realtime cục bộ + Drive)!', 'success', 4000);
+    showToast(`Đã lưu trên máy này, NHƯNG đồng bộ cho máy khác đang LỖI (${cloudRes.error || 'Chưa cấu hình Firebase/Drive'})!`, 'error', 7500);
   }
   return cloudRes;
 }

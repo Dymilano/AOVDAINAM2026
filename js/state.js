@@ -957,6 +957,10 @@ function getDriveScriptUrl() {
   return String(STATE?.settings?.driveScriptUrl || DEFAULT_DRIVE_SCRIPT_URL || '').trim();
 }
 
+function hasCloudSyncConfigured() {
+  return !!(getFirebaseEndpoint() || getDriveScriptUrl());
+}
+
 function buildLightweightCloudPayload() {
   const copy = deepClone(STATE);
   Object.values(copy.matches || {}).forEach(m => {
@@ -998,43 +1002,108 @@ function scheduleCloudPush() {
 
 async function pushCloudStateNow() {
   clearTimeout(cloudPushTimer);
+  clearTimeout(driveBackupTimer);
   const endpoint = getFirebaseEndpoint();
-  if (!endpoint) return { ok: true, cloudSynced: false };
-  try {
-    const payload = buildLightweightCloudPayload();
-    cloudLastUpdatedAt = payload._cloudUpdatedAt;
-    const res = await fetch(endpoint, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ updatedAt: cloudLastUpdatedAt, json: JSON.stringify(payload) })
-    });
-    return { ok: res.ok, cloudSynced: res.ok, status: res.status };
-  } catch (err) {
-    return { ok: false, cloudSynced: false, error: err?.message || 'Lỗi kết nối Realtime' };
+  const driveUrl = getDriveScriptUrl();
+  if (!endpoint && !driveUrl) {
+    return { ok: false, firebaseSynced: false, driveSynced: false, cloudSynced: false, error: 'Chưa cấu hình Firebase RTDB hoặc Google Apps Script URL.' };
   }
+
+  let firebaseSynced = false;
+  let driveSynced = false;
+  const errs = [];
+  const payload = buildLightweightCloudPayload();
+  cloudLastUpdatedAt = payload._cloudUpdatedAt;
+  if (STATE) STATE._cloudUpdatedAt = cloudLastUpdatedAt;
+
+  if (endpoint) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updatedAt: cloudLastUpdatedAt, json: JSON.stringify(payload) })
+      });
+      if (res.ok) firebaseSynced = true;
+      else errs.push(`Firebase HTTP ${res.status}`);
+    } catch (err) {
+      errs.push('Firebase: ' + (err?.message || 'Lỗi mạng'));
+    }
+  }
+
+  if (driveUrl) {
+    const drivePayload = deepClone(payload);
+    Object.values(drivePayload.teams || {}).forEach(t => {
+      if (STATE.teams[t.id]?.captainPhone) t.captainPhone = STATE.teams[t.id].captainPhone;
+    });
+    const res = await driveBridgeRequest({
+      action: 'save_state',
+      createSnapshot: false,
+      stateJson: JSON.stringify(drivePayload, null, 2)
+    });
+    if (res && res.ok) driveSynced = true;
+    else errs.push('Google Drive: ' + (res?.error || 'Lỗi lưu Drive'));
+  }
+
+  const cloudSynced = firebaseSynced || driveSynced;
+  return {
+    ok: cloudSynced,
+    firebaseSynced,
+    driveSynced,
+    cloudSynced,
+    error: errs.join(' | ')
+  };
+}
+
+let cloudPullInFlight = false;
+
+function applyRemoteCloudState(remote, remoteTs, onApplied) {
+  if (!remote || !remote.teams || !remote.matches) return false;
+  const effTs = Number(remoteTs || remote._cloudUpdatedAt || 0) || 1;
+  if (effTs <= cloudLastUpdatedAt) return false;
+  cloudLastUpdatedAt = effTs;
+  const localPin = STATE?.settings?.pinCode;
+  STATE = migrateState(remote);
+  STATE._cloudUpdatedAt = effTs;
+  if (localPin) STATE.settings.pinCode = localPin;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
+  if (typeof onApplied === 'function') onApplied();
+  return true;
 }
 
 async function pullCloudState(onApplied, options = {}) {
+  if (cloudPullInFlight) return false;
   const endpoint = getFirebaseEndpoint();
-  if (!endpoint) return false;
+  const driveUrl = getDriveScriptUrl();
+  if (!endpoint && !driveUrl) return false;
+  cloudPullInFlight = true;
   try {
-    const res = await fetch(endpoint, { cache: 'no-store' });
-    if (!res.ok) return false;
-    const raw = await res.json();
-    if (!raw) { if (options.seedIfEmpty) scheduleCloudPush(); return false; }
-    const remoteTs = Number(raw.updatedAt || raw._cloudUpdatedAt || 0);
-    if (remoteTs && remoteTs <= cloudLastUpdatedAt) return false;
-    const remote = typeof raw.json === 'string' ? JSON.parse(raw.json) : raw;
-    if (!remote || !remote.teams || !remote.matches) return false;
-    cloudLastUpdatedAt = remoteTs || Date.now();
-    const localPin = STATE?.settings?.pinCode;
-    STATE = migrateState(remote);
-    if (localPin) STATE.settings.pinCode = localPin;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch (e) {}
-    if (typeof onApplied === 'function') onApplied();
-    return true;
+    if (endpoint) {
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (res.ok) {
+        const raw = await res.json();
+        if (!raw) {
+          if (options.seedIfEmpty && Number(STATE?._cloudUpdatedAt || 0) > 0) scheduleCloudPush();
+          return false;
+        }
+        const remoteTs = Number(raw.updatedAt || raw._cloudUpdatedAt || 0);
+        const remote = typeof raw.json === 'string' ? JSON.parse(raw.json) : raw;
+        return applyRemoteCloudState(remote, remoteTs, onApplied);
+      }
+    }
+    if (driveUrl) {
+      const sep = driveUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${driveUrl}${sep}action=load_state`, { cache: 'no-store' });
+      if (!res.ok) return false;
+      const raw = await res.json();
+      if (!raw || !raw.ok || !raw.stateJson) return false;
+      const remote = JSON.parse(raw.stateJson);
+      return applyRemoteCloudState(remote, remote?._cloudUpdatedAt, onApplied);
+    }
+    return false;
   } catch (e) {
     return false;
+  } finally {
+    cloudPullInFlight = false;
   }
 }
 
@@ -1261,6 +1330,10 @@ async function exportAllToGoogleDriveAndSheets() {
 
 /* ==================== PERSISTENCE, HISTORY & THEME ==================== */
 function saveState(skipCloud = false) {
+  if (STATE && !skipCloud) {
+    STATE._cloudUpdatedAt = Date.now();
+    cloudLastUpdatedAt = Math.max(cloudLastUpdatedAt, STATE._cloudUpdatedAt);
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
   } catch (e) {
@@ -1285,12 +1358,14 @@ function loadState() {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.teams && parsed.matches && typeof parsed.matches === 'object') {
         STATE = migrateState(parsed);
+        cloudLastUpdatedAt = Number(STATE?._cloudUpdatedAt || 0);
         applyThemeUI();
         return;
       }
     }
   } catch (e) {}
   STATE = createInitialState();
+  cloudLastUpdatedAt = 0;
   applyThemeUI();
   saveState(true);
 }

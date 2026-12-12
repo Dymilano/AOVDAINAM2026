@@ -326,8 +326,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const cur = localStorage.getItem(STORAGE_KEY) || '';
     if (cur !== ledLastRaw) reloadLedState(true);
   }, 500);
-  if (typeof pullCloudState === 'function' && getFirebaseEndpoint()) {
+  const hasSync = typeof hasCloudSyncConfigured === 'function' ? hasCloudSyncConfigured() : !!getFirebaseEndpoint();
+  if (typeof pullCloudState === 'function' && hasSync) {
     pullCloudState(() => reloadLedState(true));
-    setInterval(() => pullCloudState(() => reloadLedState(true)), 3000);
+    setInterval(() => pullCloudState(() => reloadLedState(true)), getFirebaseEndpoint() ? 3000 : 7000);
   }
 });
