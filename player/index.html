@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>CỔNG THÔNG TIN ĐỘI TUYỂN — LIÊN QUÂN MOBILE | DAINAM GAMES 2026</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="player-standalone">
+
+  <header class="player-header">
+    <div class="player-header-inner">
+      <div>
+        <div class="brand-kicker">DNU ESPORTS CLUB — CỔNG THÔNG TIN ĐỘI TUYỂN (59 ĐỘI · 4 BẢNG A16·B16·C14·D13)</div>
+        <div style="font-size:18px;font-weight:900;letter-spacing:0.4px;margin-top:2px;">GIẢI ESPORTS LIÊN QUÂN MOBILE — DAINAM GAMES 2026</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="timer-pill" title="Đồng hồ tập trung">
+          <span class="timer-label">Tập trung</span>
+          <span class="timer-display" id="playerTimerDisplay">05:00</span>
+        </div>
+        <button class="btn btn-sm" id="btnThemeToggle" onclick="playerToggleTheme()">Giao diện: Tối</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="player-shell">
+    <div id="playerAnnouncementBanner"></div>
+    <section class="player-lookup-card" style="margin-top:16px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <div class="player-lookup-label" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;color:var(--accent);">Tra cứu nhanh Đội / Thành viên</div>
+        <input type="text" id="playerLookupInput" class="input-inline player-lookup-input" style="flex:1;min-width:160px;"
+          placeholder="Nhập Tên đội, Tag, Họ tên thành viên, Lớp, Khoa hoặc Mã sinh viên..." oninput="onPlayerLookup(this.value)">
+        <button class="btn btn-xs" onclick="clearPlayerLookup()">Xóa tìm kiếm</button>
+      </div>
+      <div id="playerLookupResult"></div>
+    </section>
+
+    <nav class="player-tabs" id="playerMainTabs">
+      <button class="player-tab-btn active" data-tab="bracket" onclick="switchPlayerTab('bracket')">Nhánh đấu (Thắng / Thua)</button>
+      <button class="player-tab-btn" data-tab="teams" onclick="switchPlayerTab('teams')">Danh sách Đội &amp; Thành viên</button>
+      <button class="player-tab-btn" data-tab="seating" onclick="switchPlayerTab('seating')">Sơ đồ Chỗ ngồi</button>
+      <button class="player-tab-btn" data-tab="standings" onclick="switchPlayerTab('standings')">BXH, MVP &amp; Meta Tướng</button>
+      <button class="player-tab-btn" data-tab="schedule" onclick="switchPlayerTab('schedule')">Lịch thi đấu</button>
+      <button class="player-tab-btn" data-tab="rules" onclick="switchPlayerTab('rules')">Luật &amp; Giải thưởng</button>
+      <button class="player-tab-btn" data-tab="penalties" onclick="switchPlayerTab('penalties')">Quy định xử phạt</button>
+    </nav>
+
+    <div id="playerViewRoot"></div>
+  </main>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="../js/default_roster.js"></script>
+  <script src="../js/state.js"></script>
+  <script src="../js/bracket.js"></script>
+  <script src="../js/render.js"></script>
+  <script src="../js/features.js"></script>
+  <script src="../js/player.js"></script>
+</body>
+</html>

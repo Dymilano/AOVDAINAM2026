@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050a14">
+  <title>LED STAGE — LIÊN QUÂN MOBILE | DAINAM GAMES 2026</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="led-standalone">
+
+  <canvas id="ledFireworksCanvas"></canvas>
+
+  <header class="led-stage-header">
+    <div>
+      <div class="led-brand-kicker">DNU ESPORTS CLUB — GIẢI ESPORTS LIÊN QUÂN MOBILE (59 ĐỘI · 4 BẢNG A16·B16·C14·D13)</div>
+      <div class="led-brand-title">DAINAM GAMES 2026</div>
+      <div class="led-brand-sub" id="ledStageSubtitle">TRẬN ĐẤU TIÊU ĐIỂM — DOUBLE ELIMINATION</div>
+    </div>
+    <div class="led-clock-panel">
+      <div class="led-clock-label">ĐỒNG HỒ TẬP TRUNG</div>
+      <div class="led-clock-time" id="ledBigClock">05:00</div>
+    </div>
+  </header>
+
+  <main class="led-stage-body" id="ledStageBody"></main>
+
+  <div class="led-dock">
+    <select class="select-inline" id="ledDockScene" onchange="ledSwitchScene(this.value)">
+      <option value="matchup">Trận tiêu điểm 5v5</option>
+      <option value="seating">Sơ đồ Chỗ ngồi (HT1 &amp; HT2)</option>
+      <option value="bracket_ub">Sơ đồ cây Nhánh Thắng (UB)</option>
+      <option value="bracket_lb">Sơ đồ cây Nhánh Thua (LB)</option>
+      <option value="bracket_gf">Sơ đồ Chặng đua Chung Kết</option>
+      <option value="mvp">BXH MVP</option>
+      <option value="standings">BXH &amp; Meta Tướng</option>
+      <option value="celebration">Vinh Danh &amp; Pháo Hoa</option>
+    </select>
+    <select class="select-inline" id="ledDockGroup" onchange="ledSwitchGroup(this.value)" style="display:none;">
+      <option value="A">Bảng A</option>
+      <option value="B">Bảng B</option>
+      <option value="C">Bảng C</option>
+      <option value="D">Bảng D</option>
+    </select>
+    <select class="select-inline" id="ledDockMatch" onchange="ledSwitchMatch(this.value)"></select>
+    <button class="btn btn-xs btn-cyan" onclick="ledToggleFullscreen()">Toàn màn hình</button>
+    <button class="btn btn-xs" onclick="window.location.href=getPageUrl('')">Về trang Trọng tài</button>
+  </div>
+
+  <script src="../js/default_roster.js"></script>
+  <script src="../js/state.js"></script>
+  <script src="../js/bracket.js"></script>
+  <script src="../js/render.js"></script>
+  <script src="../js/features.js"></script>
+  <script src="../js/led.js"></script>
+</body>
+</html>

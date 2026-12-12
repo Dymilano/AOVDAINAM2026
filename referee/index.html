@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>TRỌNG TÀI BÀN (MOBILE) — LIÊN QUÂN MOBILE | DAINAM GAMES 2026</title>
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="referee-standalone">
+
+  <!-- ==================== REFEREE QUICK PIN LOGIN ==================== -->
+  <div id="refLoginGate" class="login-gate">
+    <div class="login-card">
+      <div class="login-kicker">DNU ESPORTS CLUB — DAINAM GAMES 2026</div>
+      <h1 class="login-title">TRANG TRỌNG TÀI BÀN (ĐIỆN THOẠI)</h1>
+      <p class="login-sub">Nhập mã PIN Trọng tài và chọn bàn phụ trách để điều hành trực tiếp trên điện thoại.</p>
+      <form onsubmit="event.preventDefault();submitRefLogin();">
+        <div class="login-field">
+          <label for="refNameInput">Tên Trọng tài bàn</label>
+          <input type="text" id="refNameInput" class="input-inline login-input" placeholder="VD: TT Minh Quân" list="refLoginNameList">
+          <datalist id="refLoginNameList"></datalist>
+        </div>
+        <div class="login-field">
+          <label for="refStationInitSel">Bàn thi đấu phụ trách</label>
+          <select id="refStationInitSel" class="select-inline login-input"></select>
+        </div>
+        <div class="login-field">
+          <label for="refPinInput">Mã PIN Trọng tài</label>
+          <input type="password" id="refPinInput" class="input-inline login-input" maxlength="24" placeholder="Nhập mã PIN..." required>
+        </div>
+        <div id="refLoginError" class="login-error"></div>
+        <button type="submit" class="btn btn-gold" style="width:100%;padding:12px;font-size:14px;">Vào ca Trọng tài bàn</button>
+      </form>
+      <div class="login-divider"><span>Điều hướng khác</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn btn-cyan" style="padding:10px;" onclick="window.location.href=getPageUrl('player')">Trang Player</button>
+        <button type="button" class="btn" style="padding:10px;" onclick="window.location.href=getPageUrl('')">Trang Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE REFEREE APP SHELL ==================== -->
+  <div id="refAppShell" class="ref-shell" style="display:none;">
+    <header class="ref-topbar">
+      <div class="ref-topbar-row">
+        <div class="ref-station-picker">
+          <select id="refStationSelect" class="select-inline ref-st-sel" onchange="refSwitchStation(this.value)"></select>
+        </div>
+        <div class="ref-topbar-right">
+          <div class="ref-clock-chip" title="Đồng hồ tập trung">
+            <span id="refTimerDisplay">05:00</span>
+          </div>
+          <button type="button" class="btn btn-xs" id="btnRefTheme" onclick="refToggleTheme()">Tối</button>
+          <button type="button" class="btn btn-xs btn-red" onclick="refLogout()">Thoát</button>
+        </div>
+      </div>
+      <div class="ref-subbar">
+        <span id="refOperatorBadge" class="ref-op-name">Trọng tài bàn</span>
+        <span id="refSyncBadge" class="badge badge-pass" style="font-size:10px;">ĐỒNG BỘ LIVE</span>
+      </div>
+    </header>
+
+    <div id="refAnnouncementBanner" class="ref-ann-wrap"></div>
+
+    <main id="refViewRoot" class="ref-main"></main>
+
+    <!-- Sticky Bottom Mobile Navigation Bar -->
+    <nav class="ref-bottom-nav" id="refBottomNav">
+      <button type="button" class="ref-nav-btn active" data-tab="match" onclick="refSwitchTab('match')">
+        <span class="ref-nav-icon">VS</span>
+        <span class="ref-nav-txt">Trận đấu</span>
+      </button>
+      <button type="button" class="ref-nav-btn" data-tab="checkin" onclick="refSwitchTab('checkin')">
+        <span class="ref-nav-icon">5/5</span>
+        <span class="ref-nav-txt">Check-in</span>
+      </button>
+      <button type="button" class="ref-nav-btn" data-tab="gbp" onclick="refSwitchTab('gbp')">
+        <span class="ref-nav-icon">BP</span>
+        <span class="ref-nav-txt">Ban/Pick</span>
+      </button>
+      <button type="button" class="ref-nav-btn" data-tab="incident" onclick="refSwitchTab('incident')">
+        <span class="ref-nav-icon">!</span>
+        <span class="ref-nav-txt">Phạt/Sự cố</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Lightbox Modal for reviewing captured photos -->
+  <div class="modal-backdrop" id="modalLightbox" onclick="backdropClose(event,'modalLightbox')">
+    <div class="modal modal-xl" style="background:#050912;">
+      <div class="modal-header">
+        <h2 id="lightboxCaption">XEM ẢNH MINH CHỨNG</h2>
+        <button class="btn btn-sm btn-red" onclick="closeModal('modalLightbox')">Đóng</button>
+      </div>
+      <div class="modal-body" style="text-align:center;padding:10px;">
+        <img id="lightboxImg" src="" alt="Minh chứng" style="max-width:100%;max-height:76vh;border-radius:6px;">
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="../js/default_roster.js"></script>
+  <script src="../js/state.js"></script>
+  <script src="../js/bracket.js"></script>
+  <script src="../js/render.js"></script>
+  <script src="../js/features.js"></script>
+  <script src="../js/referee.js"></script>
+</body>
+</html>
