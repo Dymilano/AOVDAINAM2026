@@ -71,6 +71,15 @@ function writeSheetsWorkbook(dataFolder, sheetsList) {
   return ss;
 }
 
+function getRootStorageFolder() {
+  if (ROOT_FOLDER_ID && ROOT_FOLDER_ID !== 'THAY_ID_THU_MUC_GOOGLE_DRIVE_TAI_DAY') {
+    return DriveApp.getFolderById(ROOT_FOLDER_ID);
+  }
+  var it = DriveApp.getRootFolder().getFoldersByName('DAINAM_GAMES_2026_AOV_STORAGE');
+  if (it.hasNext()) return it.next();
+  return DriveApp.getRootFolder().createFolder('DAINAM_GAMES_2026_AOV_STORAGE');
+}
+
 function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -94,7 +103,7 @@ function trashExistingByPrefix(folder, prefix) {
 function doGet(e) {
   try {
     var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
-    var root = DriveApp.getFolderById(ROOT_FOLDER_ID);
+    var root = getRootStorageFolder();
     if (action === 'load_state') {
       var dataFolder = getOrCreateSubfolder(root, SUBFOLDER_DATA);
       var it = dataFolder.getFilesByName(LIVE_STATE_FILE);
@@ -112,7 +121,7 @@ function doPost(e) {
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var body = JSON.parse(raw);
     var action = body.action || '';
-    var root = DriveApp.getFolderById(ROOT_FOLDER_ID);
+    var root = getRootStorageFolder();
 
     if (action === 'ping') {
       return jsonResponse({ ok: true, folderName: root.getName(), folderId: ROOT_FOLDER_ID });

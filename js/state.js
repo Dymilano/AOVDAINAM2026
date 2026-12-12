@@ -11,7 +11,7 @@ const FIREBASE_DB_URL = '';
 
 // LƯU TRỮ ẢNH MINH CHỨNG & DATA VĨNH VIỄN TRÊN GOOGLE DRIVE (dán URL Web App Apps Script vào đây hoặc trong Cài đặt)
 const DRIVE_FOLDER_URL = '';
-const DEFAULT_DRIVE_SCRIPT_URL = '';
+const DEFAULT_DRIVE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxr0t4KHYqg7oNlSY5BFkg03rjXBvoBxUo5EgXaCQ2MSLH3nEBkYuBUs6U6vkZv6EbQ/exec';
 
 const EVENT_INFO = {
   title: 'GIẢI ESPORTS LIÊN QUÂN MOBILE — DAINAM GAMES 2026',
