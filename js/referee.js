@@ -1,17 +1,25 @@
 /* ============================================================================
-   DAINAM GAMES 2026 — LIÊN QUÂN MOBILE — MOBILE TABLE REFEREE PORTAL (/referee)
-   Thumb-Friendly Phone/iPad UI: Station Picker | Live Score & Camera Proof |
+   DAINAM GAMES 2026 — LIÊN QUÂN MOBILE — MOBILE GROUP REFEREE PORTAL (/referee)
+   Thumb-Friendly Phone/iPad UI: Group Picker (Nhận bảng) | Live Score & Camera Proof |
    10-Min Team Pause Clocks | 1-Tap Check-in | Global Ban/Pick | Penalty & Dispute
    ============================================================================ */
 
 const REF_SESSION_KEY = 'DAINAM_GAMES_2026_AOV_REF_SESSION_V1';
-let REF_SESSION = null; // { name, stationId, ok }
+const REF_GROUP_DEFS = [
+  { id: 'A', label: 'Bảng A · HT1-GD2 (16 đội)' },
+  { id: 'B', label: 'Bảng B · HT2-GD2 (16 đội)' },
+  { id: 'C', label: 'Bảng C · HT1-GD2 (14 đội)' },
+  { id: 'D', label: 'Bảng D · HT2-GD2 (13 đội)' },
+  { id: 'FINALS', label: 'Vòng Chung Kết Tổng' },
+  { id: 'ALL', label: 'Tất cả các bảng' }
+];
+let REF_SESSION = null; // { name, groupKey, activeMatchId, ok }
 let REF_TAB = 'match'; // 'match' | 'checkin' | 'gbp' | 'incident'
 let REF_GAME_IDX = 0;
 let REF_INCIDENT_MODE = 'penalty'; // 'penalty' | 'dispute'
 let refEvidenceDataUrl = null;
 let refLastRaw = '';
-let refQueueGroupFilter = 'ALL'; // 'ALL' | 'A' | 'B' | 'C' | 'D' | 'FINALS'
+let refQueueStatusFilter = 'READY'; // 'READY' | 'LIVE' | 'COMPLETED' | 'ALL'
 let refQueueSearch = '';
 
 // Independent 10-minute Pause countdown timers per side (client-side for active match)
@@ -40,12 +48,16 @@ function saveRefSession(sess) {
   } catch (e) {}
 }
 
+function getRefGroupDef(groupKey) {
+  return REF_GROUP_DEFS.find(g => g.id === groupKey) || REF_GROUP_DEFS[0];
+}
+
 function populateRefLoginControls() {
-  const urlSt = new URLSearchParams(window.location.search).get('station') || '';
-  const stSel = document.getElementById('refStationInitSel');
-  if (stSel) {
-    stSel.innerHTML = (STATE.stations || []).map(s =>
-      `<option value="${escHtml(s.id)}" ${s.id === urlSt ? 'selected' : ''}>${escHtml(s.name)} (${escHtml(s.zone)})${s.matchId ? ' · ' + escHtml(s.matchId) : ''}</option>`
+  const urlGrp = (new URLSearchParams(window.location.search).get('group') || '').toUpperCase();
+  const grpSel = document.getElementById('refGroupInitSel');
+  if (grpSel) {
+    grpSel.innerHTML = REF_GROUP_DEFS.map(g =>
+      `<option value="${escHtml(g.id)}" ${g.id === urlGrp ? 'selected' : ''}>${escHtml(g.label)}</option>`
     ).join('');
   }
   const dl = document.getElementById('refLoginNameList');
@@ -69,22 +81,17 @@ function submitRefLogin() {
     if (errEl) errEl.textContent = 'Mã PIN Trọng tài không chính xác.';
     return;
   }
-  const name = (document.getElementById('refNameInput')?.value || '').trim() || 'Trọng tài bàn';
-  const stationId = document.getElementById('refStationInitSel')?.value || STATE.stations?.[0]?.id || 'ST-1';
+  const name = (document.getElementById('refNameInput')?.value || '').trim() || 'Trọng tài';
+  const groupKey = document.getElementById('refGroupInitSel')?.value || 'A';
   if (errEl) errEl.textContent = '';
 
-  saveRefSession({ name, stationId, ok: true, ts: Date.now() });
-  const st = (STATE.stations || []).find(s => s.id === stationId);
-  if (st && name !== 'Trọng tài bàn') {
-    st.refereeName = name;
-    saveState();
-  }
+  saveRefSession({ name, groupKey, activeMatchId: '', ok: true, ts: Date.now() });
   bootstrapRefApp();
-  showToast(`Xin chào ${name} — Đang trực ${st?.name || stationId}.`, 'success');
+  showToast(`Xin chào ${name} — Đang nhận ${getRefGroupDef(groupKey).label}.`, 'success');
 }
 
 function refLogout() {
-  if (!confirm('Thoát khỏi ca Trọng tài bàn trên thiết bị này?')) return;
+  if (!confirm('Thoát khỏi ca Trọng tài trên thiết bị này?')) return;
   try {
     sessionStorage.removeItem(REF_SESSION_KEY);
     localStorage.removeItem(REF_SESSION_KEY);
@@ -94,9 +101,14 @@ function refLogout() {
 }
 
 function bootstrapRefApp() {
-  const urlSt = new URLSearchParams(window.location.search).get('station');
-  if (urlSt && (STATE.stations || []).some(s => s.id === urlSt)) {
-    REF_SESSION.stationId = urlSt;
+  if (!REF_SESSION) return;
+  if (!REF_SESSION.groupKey || !REF_GROUP_DEFS.some(g => g.id === REF_SESSION.groupKey)) {
+    REF_SESSION.groupKey = 'A';
+  }
+  const urlGrp = (new URLSearchParams(window.location.search).get('group') || '').toUpperCase();
+  if (urlGrp && REF_GROUP_DEFS.some(g => g.id === urlGrp)) {
+    REF_SESSION.groupKey = urlGrp;
+    REF_SESSION.activeMatchId = '';
     saveRefSession(REF_SESSION);
   }
   document.getElementById('refLoginGate').style.display = 'none';
@@ -104,23 +116,24 @@ function bootstrapRefApp() {
   renderRefShell();
 }
 
-/* ==================== 2. HEADER, STATION & CLOCK ==================== */
-function getActiveRefStation() {
-  const stId = REF_SESSION?.stationId;
-  return (STATE.stations || []).find(s => s.id === stId) || STATE.stations?.[0] || null;
+/* ==================== 2. HEADER, GROUP & CLOCK ==================== */
+function getActiveRefGroup() {
+  const gk = REF_SESSION?.groupKey;
+  return REF_GROUP_DEFS.some(g => g.id === gk) ? gk : 'A';
 }
 
 function getActiveRefMatch() {
-  const st = getActiveRefStation();
-  if (!st || !st.matchId) return null;
-  const m = STATE.matches?.[st.matchId] || null;
+  const mid = REF_SESSION?.activeMatchId;
+  if (!mid) return null;
+  const m = STATE.matches?.[mid] || null;
   if (m) ensureMatchGamesLength(m);
   return m;
 }
 
-function refSwitchStation(stId) {
+function refSwitchGroup(groupKey) {
   if (!REF_SESSION) return;
-  REF_SESSION.stationId = stId;
+  REF_SESSION.groupKey = REF_GROUP_DEFS.some(g => g.id === groupKey) ? groupKey : 'A';
+  REF_SESSION.activeMatchId = '';
   saveRefSession(REF_SESSION);
   REF_GAME_IDX = 0;
   renderRefShell();
@@ -191,18 +204,33 @@ function refResetPauseClock(side) {
   renderRefBody();
 }
 
+function getRefGroupMatches(groupKey) {
+  return Object.values(STATE.matches || {})
+    .filter(m => {
+      if (groupKey === 'FINALS') return m.bracket === 'grand_final' || m.bracket === 'group_final';
+      if (groupKey !== 'ALL' && m.group !== groupKey) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const ob = { upper: 1, lower: 2, group_final: 3, grand_final: 4 };
+      return (ob[a.bracket] ?? 9) - (ob[b.bracket] ?? 9) || a.roundIndex - b.roundIndex || a.order - b.order;
+    });
+}
+
 function renderRefShell() {
-  const st = getActiveRefStation();
-  const sel = document.getElementById('refStationSelect');
+  const gk = getActiveRefGroup();
+  const gDef = getRefGroupDef(gk);
+  const sel = document.getElementById('refGroupSelect');
   if (sel) {
-    sel.innerHTML = (STATE.stations || []).map(s => {
-      const m = s.matchId ? STATE.matches?.[s.matchId] : null;
-      const tag = m ? (m.status === 'live' ? ' [LIVE]' : (m.status === 'completed' ? ' [XONG]' : ` [${m.id}]`)) : ' [Trống]';
-      return `<option value="${escHtml(s.id)}" ${st && s.id === st.id ? 'selected' : ''}>${escHtml(s.name)} (${escHtml(s.zone)})${tag}</option>`;
+    sel.innerHTML = REF_GROUP_DEFS.map(g => {
+      const gms = getRefGroupMatches(g.id);
+      const readyCnt = gms.filter(m => m.status !== 'completed' && m.teamAId && m.teamBId).length;
+      const doneCnt = gms.filter(m => m.status === 'completed').length;
+      return `<option value="${escHtml(g.id)}" ${g.id === gk ? 'selected' : ''}>${escHtml(g.label)} (${readyCnt} sẵn sàng · ${doneCnt}/${gms.length})</option>`;
     }).join('');
   }
   const opEl = document.getElementById('refOperatorBadge');
-  if (opEl) opEl.textContent = `TT: ${REF_SESSION?.name || 'Trọng tài bàn'} · ${st?.name || ''}`;
+  if (opEl) opEl.textContent = `TT: ${REF_SESSION?.name || 'Trọng tài'} · ${gDef.label}`;
 
   const annWrap = document.getElementById('refAnnouncementBanner');
   const ann = STATE?.announcement;
@@ -220,16 +248,11 @@ function renderRefShell() {
 function renderRefBody() {
   const root = document.getElementById('refViewRoot');
   if (!root) return;
-  const st = getActiveRefStation();
+  const gk = getActiveRefGroup();
   const m = getActiveRefMatch();
 
-  if (!st) {
-    root.innerHTML = `<div class="ref-card" style="text-align:center;color:var(--text-muted);">Không tìm thấy bàn thi đấu.</div>`;
-    return;
-  }
-
   if (!m) {
-    renderRefEmptyStation(root, st);
+    renderRefGroupQueue(root, gk);
     return;
   }
 
@@ -238,126 +261,127 @@ function renderRefBody() {
   }
   REF_GAME_IDX = Math.min(REF_GAME_IDX, m.bo - 1);
 
-  if (REF_TAB === 'checkin') renderRefCheckinTab(root, st, m);
-  else if (REF_TAB === 'gbp') renderRefGbpTab(root, st, m);
-  else if (REF_TAB === 'incident') renderRefIncidentTab(root, st, m);
-  else renderRefMatchTab(root, st, m);
+  if (REF_TAB === 'checkin') renderRefCheckinTab(root, gk, m);
+  else if (REF_TAB === 'gbp') renderRefGbpTab(root, gk, m);
+  else if (REF_TAB === 'incident') renderRefIncidentTab(root, gk, m);
+  else renderRefMatchTab(root, gk, m);
 }
 
-/* ==================== 4. EMPTY STATION: PICK NEXT READY MATCH ==================== */
-function renderRefEmptyStation(root, st) {
-  const allReady = Object.values(STATE.matches || {})
-    .filter(m => m.status !== 'completed' && m.teamAId && m.teamBId && !m.stationId)
-    .sort((a, b) => {
-      const ob = { upper: 1, lower: 2, group_final: 3, grand_final: 4 };
-      return (ob[a.bracket] ?? 9) - (ob[b.bracket] ?? 9) || a.roundIndex - b.roundIndex || a.order - b.order;
-    });
-
+/* ==================== 4. GROUP QUEUE (NHẬN BẢNG): PICK MATCH ==================== */
+function filterRefQueueMatches(groupKey) {
+  const allInGroup = getRefGroupMatches(groupKey);
   const q = normalizeVN(refQueueSearch);
-  const readyMatches = allReady.filter(rm => {
-    if (refQueueGroupFilter === 'FINALS') {
-      if (rm.bracket !== 'grand_final' && rm.bracket !== 'group_final') return false;
-    } else if (refQueueGroupFilter !== 'ALL' && rm.group !== refQueueGroupFilter) {
-      return false;
-    }
+  const filtered = allInGroup.filter(rm => {
+    if (refQueueStatusFilter === 'READY' && !(rm.status !== 'completed' && rm.teamAId && rm.teamBId)) return false;
+    if (refQueueStatusFilter === 'LIVE' && rm.status !== 'live') return false;
+    if (refQueueStatusFilter === 'COMPLETED' && rm.status !== 'completed') return false;
     if (!q) return true;
     const hay = normalizeVN(`${rm.id} ${rm.roundName} ${getTeamDisplay(rm.teamAId)} ${getTeamDisplay(rm.teamBId)}`);
     return hay.includes(q);
   });
+  return { allInGroup, filtered };
+}
 
-  const anyPlaced = Object.values(STATE.matches || {}).some(m => m.teamAId || m.teamBId);
+function renderRefGroupQueue(root, groupKey) {
+  const gDef = getRefGroupDef(groupKey);
+  const { allInGroup, filtered } = filterRefQueueMatches(groupKey);
+  const readyCnt = allInGroup.filter(m => m.status !== 'completed' && m.teamAId && m.teamBId).length;
+  const liveCnt = allInGroup.filter(m => m.status === 'live').length;
+  const doneCnt = allInGroup.filter(m => m.status === 'completed').length;
 
   root.innerHTML = `
     <div class="ref-card" style="text-align:center;">
-      <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">${escHtml(st.name)} · ${escHtml(st.zone)}</div>
-      <div style="font-size:18px;font-weight:900;margin:6px 0;">BÀN ĐANG TRỐNG</div>
-      <p style="font-size:12.5px;color:var(--text-muted);">${anyPlaced ? `Tìm hoặc chọn một trận sẵn sàng bên dưới để nhận về <strong>${escHtml(st.name)}</strong>.` : 'BTC chưa hoàn tất xếp đội vào nhánh đấu. Trận sẵn sàng sẽ tự hiện ngay sau khi bốc thăm.'}</p>
+      <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">NHẬN BẢNG PHỤ TRÁCH</div>
+      <div style="font-size:18px;font-weight:900;margin:4px 0;">${escHtml(gDef.label.toUpperCase())}</div>
+      <p style="font-size:12.5px;color:var(--text-muted);">
+        Sẵn sàng: <strong style="color:var(--emerald);">${readyCnt}</strong> · Đang LIVE: <strong style="color:var(--gold);">${liveCnt}</strong> · Đã xong: <strong>${doneCnt}/${allInGroup.length}</strong> trận
+      </p>
     </div>
 
     <div class="ref-card">
-      <div class="ref-card-title" id="refQueueCountTitle">TRẬN SẴN SÀNG CHƯA CÓ BÀN (${readyMatches.length}/${allReady.length})</div>
+      <div class="ref-card-title" id="refQueueCountTitle">DANH SÁCH TRẬN (${filtered.length}/${allInGroup.length})</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
-        ${['ALL', 'A', 'B', 'C', 'D', 'FINALS'].map(f => {
-          const lbl = f === 'ALL' ? 'Tất cả' : (f === 'FINALS' ? 'CK' : `Bảng ${f}`);
-          return `<button type="button" class="btn btn-xs ${refQueueGroupFilter === f ? 'btn-gold' : ''}" onclick="refQueueGroupFilter='${f}';renderRefBody();">${lbl}</button>`;
-        }).join('')}
+        ${[
+          { id: 'READY', lbl: `Sẵn sàng (${readyCnt})` },
+          { id: 'LIVE', lbl: `Đang LIVE (${liveCnt})` },
+          { id: 'COMPLETED', lbl: `Đã xong (${doneCnt})` },
+          { id: 'ALL', lbl: `Tất cả (${allInGroup.length})` }
+        ].map(f => `<button type="button" class="btn btn-xs ${refQueueStatusFilter === f.id ? 'btn-gold' : ''}" onclick="refQueueStatusFilter='${f.id}';renderRefBody();">${f.lbl}</button>`).join('')}
       </div>
       <input type="text" id="refQueueSearchInput" class="input-inline ref-inp" style="margin-top:8px;"
         placeholder="Tìm nhanh mã trận hoặc tên đội..."
         value="${escHtml(refQueueSearch)}"
         oninput="onRefQueueSearchInput(this.value);">
-      <div id="refQueueListHost">${buildRefQueueListHtml(readyMatches)}</div>
+      <div id="refQueueListHost">${buildRefQueueListHtml(filtered)}</div>
     </div>
   `;
 }
 
-function buildRefQueueListHtml(readyMatches) {
-  return readyMatches.length ? `
+function buildRefQueueListHtml(matchesList) {
+  return matchesList.length ? `
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-      ${readyMatches.slice(0, 20).map(rm => {
+      ${matchesList.slice(0, 30).map(rm => {
         const sA = typeof findTeamSeatingLocation === 'function' ? findTeamSeatingLocation(rm.teamAId) : null;
         const sB = typeof findTeamSeatingLocation === 'function' ? findTeamSeatingLocation(rm.teamBId) : null;
+        const canRun = !!(rm.teamAId && rm.teamBId);
+        const stTag = rm.status === 'live'
+          ? '<span class="badge badge-gold" style="font-size:10px;">LIVE</span>'
+          : (rm.status === 'completed'
+            ? '<span class="badge badge-pass" style="font-size:10px;">XONG</span>'
+            : (canRun ? '<span class="badge badge-playing" style="font-size:10px;">SẴN SÀNG</span>' : '<span class="badge badge-neutral" style="font-size:10px;">CHỜ ĐỘI</span>'));
         return `
           <div class="ref-queue-item">
             <div style="min-width:0;flex:1;">
-              <div style="font-family:var(--font-mono);font-size:11px;color:var(--gold);font-weight:800;">${escHtml(rm.id)} · ${escHtml(rm.roundName)} (BO${rm.bo})</div>
-              <div style="font-size:13px;font-weight:700;margin-top:2px;">${escHtml(getTeamDisplay(rm.teamAId))} <span style="color:var(--text-muted);">vs</span> ${escHtml(getTeamDisplay(rm.teamBId))}</div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--gold);font-weight:800;">${escHtml(rm.id)} · ${escHtml(rm.roundName)} (BO${rm.bo})</span>
+                ${stTag}
+              </div>
+              <div style="font-size:13px;font-weight:700;margin-top:2px;">
+                ${escHtml(getTeamDisplay(rm.teamAId, rm.sourceA || 'Chờ xác định'))}
+                <span style="color:var(--text-muted);">${rm.status === 'completed' || rm.status === 'live' ? ` (${rm.scoreA} - ${rm.scoreB}) ` : ' vs '}</span>
+                ${escHtml(getTeamDisplay(rm.teamBId, rm.sourceB || 'Chờ xác định'))}
+              </div>
               ${(sA || sB) ? `<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Ghế: ${sA ? escHtml(sA.hallLabel + ' ' + sA.key) : '—'} vs ${sB ? escHtml(sB.hallLabel + ' ' + sB.key) : '—'}</div>` : ''}
             </div>
-            <button type="button" class="btn btn-sm btn-emerald" onclick="refClaimMatch('${rm.id}')">Nhận bàn</button>
+            <button type="button" class="btn btn-sm ${rm.status === 'completed' ? '' : 'btn-emerald'}" onclick="refOpenMatch('${rm.id}')">${rm.status === 'completed' ? 'Xem lại' : 'Điều hành'}</button>
           </div>
         `;
       }).join('')}
     </div>
-  ` : `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12.5px;">Không có trận sẵn sàng khớp bộ lọc.</div>`;
+  ` : `<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:12.5px;">Không có trận nào khớp bộ lọc trong bảng này.</div>`;
 }
 
 function onRefQueueSearchInput(val) {
   refQueueSearch = val || '';
-  const allReady = Object.values(STATE.matches || {})
-    .filter(m => m.status === 'scheduled' && m.teamAId && m.teamBId && !findStationForMatch(m.id))
-    .sort((a, b) => a.order - b.order);
-  const q = normalizeVN(refQueueSearch);
-  const readyMatches = allReady.filter(m => {
-    if (refQueueGroupFilter === 'FINALS' && ['A', 'B', 'C', 'D'].includes(m.group)) return false;
-    if (['A', 'B', 'C', 'D'].includes(refQueueGroupFilter) && m.group !== refQueueGroupFilter) return false;
-    if (!q) return true;
-    return normalizeVN(`${m.id} ${m.roundName} ${getTeamDisplay(m.teamAId)} ${getTeamDisplay(m.teamBId)}`).includes(q);
-  });
+  const gk = getActiveRefGroup();
+  const { allInGroup, filtered } = filterRefQueueMatches(gk);
   const title = document.getElementById('refQueueCountTitle');
-  if (title) title.textContent = `TRẬN SẴN SÀNG CHƯA CÓ BÀN (${readyMatches.length}/${allReady.length})`;
+  if (title) title.textContent = `DANH SÁCH TRẬN (${filtered.length}/${allInGroup.length})`;
   const host = document.getElementById('refQueueListHost');
-  if (host) host.innerHTML = buildRefQueueListHtml(readyMatches);
+  if (host) host.innerHTML = buildRefQueueListHtml(filtered);
 }
 
-function refClaimMatch(matchId) {
-  const st = getActiveRefStation();
+function refOpenMatch(matchId) {
   const m = STATE.matches?.[matchId];
-  if (!st || !m) return;
-  (STATE.stations || []).forEach(s => { if (s.matchId === matchId) s.matchId = null; });
-  st.matchId = matchId;
-  m.stationId = st.id;
-  if (REF_SESSION?.name) {
-    st.refereeName = REF_SESSION.name;
+  if (!m) return;
+  if (REF_SESSION) {
+    REF_SESSION.activeMatchId = matchId;
+    saveRefSession(REF_SESSION);
+  }
+  if (REF_SESSION?.name && REF_SESSION.name !== 'Trọng tài' && !m.refereeName) {
     m.refereeName = REF_SESSION.name;
+    saveState();
   }
   REF_GAME_IDX = 0;
-  addAudit('STATION', `[${REF_SESSION?.name || 'TT'}] Nhận trận ${matchId} vào ${st.name}`);
-  saveState();
   renderRefShell();
-  showToast(`Đã nhận trận ${matchId} vào ${st.name}.`, 'success');
 }
 
-function refReleaseStation() {
-  const st = getActiveRefStation();
-  if (!st || !st.matchId) return;
-  if (!confirm(`Giải phóng ${st.name} (đang giữ trận ${st.matchId}) để nhận trận mới?`)) return;
-  const oldId = st.matchId;
-  st.matchId = null;
-  addAudit('STATION', `[${REF_SESSION?.name || 'TT'}] Giải phóng ${st.name} sau trận ${oldId}`);
-  saveState();
+function refBackToGroupQueue() {
+  if (REF_SESSION) {
+    REF_SESSION.activeMatchId = '';
+    saveRefSession(REF_SESSION);
+  }
   renderRefShell();
-  showToast(`Đã trả ${st.name} về trạng thái trống.`, 'info');
 }
 
 /* ==================== 5. TAB 1: MATCH SCORE, CAMERA PROOF & PAUSE CLOCK ==================== */
@@ -395,7 +419,7 @@ function renderRefMatchTab(root, st, m) {
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
           ${stBadge}
-          <button type="button" class="btn btn-xs" onclick="refReleaseStation()">Trả bàn</button>
+          <button type="button" class="btn btn-xs" onclick="refBackToGroupQueue()">Đổi trận</button>
         </div>
       </div>
 
@@ -436,7 +460,7 @@ function renderRefMatchTab(root, st, m) {
       <div class="ref-action-row" style="margin-top:10px;">
         ${m.status !== 'live' && m.status !== 'completed' ? `<button type="button" class="btn btn-emerald ref-big-btn" onclick="refSetMatchStatus('live')">Bắt đầu (LIVE)</button>` : ''}
         <button type="button" class="btn btn-cyan ref-big-btn" onclick="copyMatchRoomAnnouncement('${m.id}')">Copy mời phòng</button>
-        ${m.status === 'completed' ? `<button type="button" class="btn btn-gold ref-big-btn" onclick="refReleaseStation()">Xong — Trả bàn ngay</button>` : ''}
+        ${m.status === 'completed' ? `<button type="button" class="btn btn-gold ref-big-btn" onclick="refBackToGroupQueue()">Xong — Về danh sách bảng</button>` : ''}
       </div>
     </div>
 
@@ -970,7 +994,7 @@ async function refSubmitPenalty() {
     evidenceUrl,
     evidenceFileId,
     note: (document.getElementById('refViolNote')?.value || '').trim(),
-    referee: REF_SESSION?.name || 'Trọng tài bàn'
+    referee: REF_SESSION?.name || 'Trọng tài'
   });
   if (out.disqualify && STATE.teams[tid]) STATE.teams[tid].status = 'dq';
   addAudit('PENALTY', `[${REF_SESSION?.name || 'TT'}] Xử phạt ${getTeamDisplay(tid)}: ${out.actionSummary}`);
@@ -997,7 +1021,7 @@ async function refSubmitDispute() {
     category: document.getElementById('refDispCat')?.value || 'Khác',
     reporterTeamId: document.getElementById('refDispRep')?.value || '',
     targetTeamId: document.getElementById('refDispTgt')?.value || '',
-    description: `[${REF_SESSION?.name || 'TT bàn'}] ${desc}`,
+    description: `[${REF_SESSION?.name || 'TT'}] ${desc}`,
     ruling: '',
     status: 'open',
     evidenceUrl,

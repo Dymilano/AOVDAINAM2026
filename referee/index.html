@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#070b14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>TRỌNG TÀI BÀN (MOBILE) — LIÊN QUÂN MOBILE | DAINAM GAMES 2026</title>
+  <title>TRỌNG TÀI BẢNG (MOBILE) — LIÊN QUÂN MOBILE | DAINAM GAMES 2026</title>
   <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body class="referee-standalone">
@@ -15,24 +15,24 @@
   <div id="refLoginGate" class="login-gate">
     <div class="login-card">
       <div class="login-kicker">DNU ESPORTS CLUB — DAINAM GAMES 2026</div>
-      <h1 class="login-title">TRANG TRỌNG TÀI BÀN (ĐIỆN THOẠI)</h1>
-      <p class="login-sub">Nhập mã PIN Trọng tài và chọn bàn phụ trách để điều hành trực tiếp trên điện thoại.</p>
+      <h1 class="login-title">TRANG TRỌNG TÀI BẢNG (ĐIỆN THOẠI)</h1>
+      <p class="login-sub">Nhập mã PIN Trọng tài và chọn bảng đấu phụ trách để điều hành trực tiếp trên điện thoại.</p>
       <form onsubmit="event.preventDefault();submitRefLogin();">
         <div class="login-field">
-          <label for="refNameInput">Tên Trọng tài bàn</label>
+          <label for="refNameInput">Tên Trọng tài</label>
           <input type="text" id="refNameInput" class="input-inline login-input" placeholder="VD: TT Minh Quân" list="refLoginNameList">
           <datalist id="refLoginNameList"></datalist>
         </div>
         <div class="login-field">
-          <label for="refStationInitSel">Bàn thi đấu phụ trách</label>
-          <select id="refStationInitSel" class="select-inline login-input"></select>
+          <label for="refGroupInitSel">Bảng đấu phụ trách (Nhận bảng)</label>
+          <select id="refGroupInitSel" class="select-inline login-input"></select>
         </div>
         <div class="login-field">
           <label for="refPinInput">Mã PIN Trọng tài</label>
           <input type="password" id="refPinInput" class="input-inline login-input" maxlength="24" placeholder="Nhập mã PIN..." required>
         </div>
         <div id="refLoginError" class="login-error"></div>
-        <button type="submit" class="btn btn-gold" style="width:100%;padding:12px;font-size:14px;">Vào ca Trọng tài bàn</button>
+        <button type="submit" class="btn btn-gold" style="width:100%;padding:12px;font-size:14px;">Vào ca Trọng tài</button>
       </form>
       <div class="login-divider"><span>Điều hướng khác</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -47,7 +47,7 @@
     <header class="ref-topbar">
       <div class="ref-topbar-row">
         <div class="ref-station-picker">
-          <select id="refStationSelect" class="select-inline ref-st-sel" onchange="refSwitchStation(this.value)"></select>
+          <select id="refGroupSelect" class="select-inline ref-st-sel" onchange="refSwitchGroup(this.value)"></select>
         </div>
         <div class="ref-topbar-right">
           <div class="ref-clock-chip" title="Đồng hồ tập trung">
@@ -58,7 +58,7 @@
         </div>
       </div>
       <div class="ref-subbar">
-        <span id="refOperatorBadge" class="ref-op-name">Trọng tài bàn</span>
+        <span id="refOperatorBadge" class="ref-op-name">Trọng tài</span>
         <span id="refSyncBadge" class="badge badge-pass" style="font-size:10px;">ĐỒNG BỘ LIVE</span>
       </div>
     </header>
